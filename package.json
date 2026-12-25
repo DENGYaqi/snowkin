@@ -1,0 +1,24 @@
+{
+  "name": "snowkin",
+  "version": "1.0.0",
+  "description": "捡到一只电子生命 · 一份可以慢慢养大的像素宠物礼物",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node offline.mjs",
+    "preview": "vite preview",
+    "test": "node tests/check.mjs",
+    "test:browser": "node tests/hatch.mjs && node tests/play.mjs && node tests/offline.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "playwright-core": "^1.56.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

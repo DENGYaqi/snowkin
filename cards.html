@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>八位小伙伴 · 本地礼物卡</title>
+<style>
+@font-face{font-family:winter;src:url(/pixel.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#131632 url(/town.webp) center/cover fixed;color:#ffefd9;text-align:center;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{width:min(850px,94%);margin:46px auto}
+h1,h2{font:normal clamp(28px,5vw,50px) winter;margin:0 0 12px;color:#ffe594;text-shadow:0 4px #75364b}
+h2{font-size:28px}
+header,article{padding:12px;background:#191633da;border:2px solid #a77761;border-radius:15px}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+a,button{display:inline-block;padding:12px;border-radius:10px;box-shadow:inset 0 -4px #ba764a,0 3px #48293a;border:2px solid #512330;background:#ffefc8;color:#4a2a34;cursor:pointer;text-decoration:none;font:normal 22px/1.35 winter}
+a:hover,button:hover{background:#ffe09a;transform:translateY(-2px)}
+img{image-rendering:pixelated;width:85%;display:block;margin:auto}
+small{display:block;font:14px/1.6 sans-serif;margin:4px 0}
+input{font-size:16px;width:min(400px,100%);padding:11px;border-radius:9px;margin:5px 0}
+article{padding:20px}#print{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px auto}
+canvas{width:min(100%,365px);display:block}
+footer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:650px){section{grid-template-columns:repeat(2,1fr)}}
+@page{size:A4;margin:15mm}
+@media print{body,article{background:white!important}header,section,article>*:not(#print){display:none!important}canvas{width:90mm;height:60mm}#print{flex-direction:column;gap:7mm}main,article{padding:0;margin:0;border:none}}
+</style></head><body><main><header><h1>圣诞失物招领处</h1>点一位小伙伴，去看看它的蛋。每张卡各自保存成长进度。</header>
+<section id="gallery"></section><a id="random">✦ 随机捡一颗新蛋 ✦</a><p id="serial"></p>
+<article><h2>做一张自己的礼物卡</h2><p>正式地址确定前，可以先试印正面。背面需要收礼人的手机能访问的网址。<br>本页只在本机排版，不会上传或发布游戏。</p>
+<label>礼物编号　<input id="code" maxlength="64" inputmode="text"></label><br>
+<label>游戏网址　<input id="address" type="url" placeholder="填入未来可用的 HTTPS 首页地址"></label>
+<p id="hint"></p><div id="print"><canvas width="1080" height="720"></canvas><canvas width="1080" height="720"></canvas></div>
+<footer><button id="front">保存正面</button><button id="back">保存背面</button><button id="both">打印双面素材</button></footer></article></main>
+<script type="module" src="/src/cards.ts"></script></body></html>
