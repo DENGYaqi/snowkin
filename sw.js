@@ -1,8 +1,9 @@
 
-const cacheId='snowkin-'+1798177906528,files=["/snowkin/cozy.webp","/snowkin/cozyday.webp","/snowkin/cues.mp3","/snowkin/day.webp","/snowkin/fire.mp3","/snowkin/FONT-LICENSE.txt","/snowkin/index.html","/snowkin/pixel.woff2","/snowkin/room.webp","/snowkin/star.svg","/snowkin/town.webp","/snowkin/winter.mp3","/snowkin/assets/index-BegXAgyK.css","/snowkin/assets/index-D2M4JlQx.js"]
+const cacheId='snowkin-'+1798439516167,files=["/snowkin/cozy.webp","/snowkin/cozyday.webp","/snowkin/cues.mp3","/snowkin/day.webp","/snowkin/fire.mp3","/snowkin/FONT-LICENSE.txt","/snowkin/index.html","/snowkin/pixel.woff2","/snowkin/room.webp","/snowkin/star.svg","/snowkin/town.webp","/snowkin/winter.mp3","/snowkin/assets/index-B8zVEE6p.js","/snowkin/assets/index-WjznqGp1.css"]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheId)
  await c.addAll(files.map(x=>new Request(x,{cache:'reload'})))
+ await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('snowkin-')&&key!==cacheId)await caches.delete(key)

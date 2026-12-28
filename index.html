@@ -1,5 +1,36 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101634"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="/snowkin/star.svg"><link rel="preload" href="/snowkin/room.webp" as="image"><title>捡到一只电子生命 · 圣诞失物招领处</title>  <script type="module" crossorigin src="/snowkin/assets/index-D2M4JlQx.js"></script>
-  <link rel="stylesheet" crossorigin href="/snowkin/assets/index-BegXAgyK.css">
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101634"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="/snowkin/star.svg"><link rel="preload" href="/snowkin/room.webp" as="image"><title>捡到一只电子生命 · 圣诞失物招领处</title>
+<style>
+.loader{position:absolute;top:30%;left:6%;right:6%;text-align:center;padding:22px 14px;background:#241932f5;color:#ffefca;border:2px solid #f6c679;box-shadow:0 4px #512b34;font:bold 19px/1.5 sans-serif}
+.loader p{font:15px/1.6 sans-serif;margin:10px auto}
+.loader button{font:bold 16px sans-serif;min-height:44px;padding:8px 15px;margin:6px 4px;background:#ffdf9a;color:#502531;box-shadow:0 3px #9c4838}
+.loader #trial{background:#48314d;color:#ffefca}
+</style>
+<script>
+(function(){
+ function warn(title){
+  var el=document.getElementById('boot')
+  if(!el)return
+  document.getElementById('stage').textContent=title
+  document.getElementById('retry').hidden=false
+ }
+ var timer=setTimeout(function(){warn('小屋加载得有点慢')},8000)
+ window.addEventListener('error',function(e){
+  if(e.target===window||e.target.tagName==='SCRIPT'){
+   clearTimeout(timer)
+   warn('游戏没有加载成功')
+  }
+ },true)
+})()
+</script>
+  <script type="module" crossorigin src="/snowkin/assets/index-B8zVEE6p.js"></script>
+  <link rel="stylesheet" crossorigin href="/snowkin/assets/index-WjznqGp1.css">
 </head>
-<body><main id="home"><div id="world"></div><div id="ui"><div class="loader">正在点亮小屋…</div></div><div id="bubble" role="status"></div><div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" tabindex="-1"></section></div><div id="toast" role="status"></div></main></body></html>
+<body><main id="home"><div id="world"></div><div id="ui"><div class="loader" role="status" id="boot">
+ <div id="stage">正在点亮小屋…</div>
+ <div id="retry" hidden>
+  <p>请切换网络重试，或点右上角「…」<br>选择在浏览器中打开。</p>
+  <button onclick="location.reload()">重新尝试</button>
+ </div>
+ <noscript>请在启用 JavaScript 的浏览器中打开礼物。</noscript>
+</div></div><div id="bubble" role="status"></div><div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" tabindex="-1"></section></div><div id="toast" role="status"></div></main></body></html>
