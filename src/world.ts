@@ -1,4 +1,3 @@
-import Phaser from 'phaser'
 import {egg,drawPet,icon,pixels,cream,gold,ink,red,mint,type Pose} from './pixels.ts'
 import {type Life,stage,nap,path} from './life.ts'
 export const fx={pose:'idle' as Pose,until:0,food:-1,start:0,quiet:false,trigger(pose:Pose,ms=1800,food=-1){
@@ -32,7 +31,7 @@ function play(c:CanvasRenderingContext2D,p:Life,t:number,dt:number,end:()=>void)
   item(c,11,g.x,g.y,1.25)
  }else if(g.id===1){
   g.px=g.x;g.py=324
-  if(g.time<23&&(!g.stars.length||g.stars.at(-1)!.y>167))g.stars.push({x:22+Math.random()*196,y:102,s:92+Math.random()*40})
+  if(g.time<23&&(!g.stars.length||g.stars[g.stars.length-1].y>167))g.stars.push({x:22+Math.random()*196,y:102,s:92+Math.random()*40})
   for(const star of g.stars){
    star.y+=dt*star.s
    spark(star.x,star.y-11,2,gold);item(c,6,star.x,star.y,1.25)
@@ -74,15 +73,16 @@ export function boot(p:Life,end:()=>void,hud:()=>void,paused:()=>boolean){
  const el=document.getElementById('world')!
  const resize=()=>{ratio=Math.min(1.08,Math.max(.8,el.offsetWidth*400/240/el.offsetHeight))}
  resize();window.addEventListener('resize',resize)
- class Cabin extends Phaser.Scene {
-  layer!:Phaser.Textures.CanvasTexture
-  tick=0
-  create(){
-   this.layer=this.textures.createCanvas('life',240,400)!
-   this.add.image(0,0,'life').setOrigin(0)
-  }
-  update(_time:number,delta:number){
-   const now=performance.now(),t=fx.quiet?0:now,dt=Math.min(.06,delta/1000),c=this.layer.context
+ const canvas=document.createElement('canvas')
+ canvas.width=240;canvas.height=400
+ const c=canvas.getContext('2d')!
+ el.appendChild(canvas)
+ let tick=0,last=0
+ function animate(now:number){
+   requestAnimationFrame(animate)
+   if(document.hidden||now-last<15)return
+   const t=fx.quiet?0:now,dt=Math.min(.06,(now-last)/1000)
+   last=now
    const {b,oval,heart,spark,line,box}=pixels(c)
    c.imageSmoothingEnabled=false;c.clearRect(0,0,240,400)
    const playing=game.id>=0
@@ -103,13 +103,13 @@ export function boot(p:Life,end:()=>void,hud:()=>void,paused:()=>boolean){
      box(x,207,18,23,cream);b(x+2,209,14,15,['#6c829d','#94baa4','#d08373'][j]);heart(x+9,216,j%2?red:gold);b(x+6,206,6,2,'#d0a66b')
     }
     if(p.visitor>=0&&!playing)at(c,164,119+Math.round(Math.sin(t*.003)),.85,()=>drawPet(c,p.visitor,0,0,'idle',t/110))
-    if(p.items.length)item(c,44+p.items.at(-1)!,29,315)
+    if(p.items.length)item(c,44+p.items[p.items.length-1],29,315)
     if(p.counts[0]>1&&p.counts[0]%3===0){oval(185,318,14,4,cream);item(c,p.firstFood,185,313,.7)}
     if(p.gift===2||p.light){const g=c.createRadialGradient(210,165,2,210,165,36);g.addColorStop(0,'#fff1a678');g.addColorStop(1,'#ffc96600');c.fillStyle=g;c.fillRect(170,128,70,80)}
    }
    if(playing){
     if(!paused())play(c,p,t,dt,end)
-    if(this.tick++%6===0)hud()
+    if(tick++%6===0)hud()
     return
    }
    const active=now<fx.until,elapsed=now-fx.start,frame=Math.floor(t/115)%8
@@ -184,7 +184,6 @@ export function boot(p:Life,end:()=>void,hud:()=>void,paused:()=>boolean){
    if(pose==='trick'&&p.id===7){item(c,17,X+30,y-35+Math.round(motion*3),1.22)}
    if(pose==='trick'&&p.id===6){for(let j=0;j<3;j++)spark(X+Math.sin(t/500+j*2)*50,y-28+Math.cos(t/500+j*2)*45,3,'#fff493')}
    if((pose==='pet'||pose==='hug'||pose==='jump')&&!fx.quiet)for(let j=0;j<4;j++)heart(X+Math.sin(j*3+1)*40,y-65-(elapsed*.04+j*15)%48,j%2?red:cream)
-  }
  }
- return new Phaser.Game({parent:'world',type:Phaser.CANVAS,transparent:true,width:240,height:400,scene:Cabin,pixelArt:true,roundPixels:true,banner:false,audio:{noAudio:true},input:{keyboard:false,mouse:false,touch:false},fps:{target:60}})
+ requestAnimationFrame(animate)
 }

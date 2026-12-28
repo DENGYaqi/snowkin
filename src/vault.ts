@@ -40,17 +40,49 @@ const journal=(card:string)=>'snowkin:pending:'+card
 function forget(key:string,text:string){
  try{if(localStorage.getItem(journal(key))===text)localStorage.removeItem(journal(key))}catch{}
 }
+// Publish the connection only after the entire read succeeds. A late open
+// must never attach a temporary game to the player's real save.
+function readCard(card:string){
+ return new Promise<{connection:IDBDatabase,list:string[]}>((resolve,reject)=>{
+  let done=false,connection:IDBDatabase|undefined,tx:IDBTransaction|undefined
+  function fail(){
+   if(done)return
+   done=true;clearTimeout(timer)
+   try{tx?.abort()}catch{}
+   connection?.close()
+   reject(Error('无法读取本地存档'))
+  }
+  const timer=setTimeout(fail,5000)
+  try{
+   const req=indexedDB.open('snowkin-1',1)
+   req.onupgradeneeded=()=>{
+    if(done){req.transaction?.abort();return}
+    req.result.createObjectStore('cards')
+   }
+   req.onerror=req.onblocked=fail
+   req.onsuccess=()=>{
+    const conn=req.result
+    if(done){conn.close();return}
+    connection=conn
+    try{
+     tx=conn.transaction('cards','readwrite')
+     const o=tx.objectStore('cards')
+     o.put(1,'@test');o.delete('@test')
+     const r=o.get(card)
+     tx.onabort=fail
+     tx.oncomplete=()=>{
+      if(done)return
+      done=true;clearTimeout(timer)
+      resolve({connection:conn,list:r.result??[]})
+     }
+    }catch{fail()}
+   }
+  }catch{fail()}
+ })
+}
 export async function open(card:string) {
- db=await new Promise<IDBDatabase>((resolve,reject)=>{
-  const req=indexedDB.open('snowkin-1',1)
-  req.onupgradeneeded=()=>req.result.createObjectStore('cards')
-  req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>reject(Error('无法打开本地存储'))
- })
- const list=await new Promise<string[]>((resolve,reject)=>{
-  const t=db!.transaction('cards','readwrite'),o=t.objectStore('cards')
-  o.put(1,'@test');o.delete('@test');const r=o.get(card)
-  t.oncomplete=()=>resolve(r.result??[]);t.onabort=()=>reject(t.error)
- })
+ const {connection,list}=await readCard(card)
+ db=connection
  const valid:Life[]=[]
  for(const t of list)try{valid.push(unpack(t,card))}catch{}
  rev=valid[0]?.rev??-1
@@ -63,8 +95,8 @@ export async function open(card:string) {
    else forget(card,text)
   }
  }catch{}
- if(list.length&&!valid.length){failed=true;throw Error('本地记录损坏，请导入搬家箱')}
- return {valid:valid.slice(0,3),repaired}
+ failed=list.length>0&&!valid.length
+ return {valid:valid.slice(0,3),repaired,damaged:failed}
 }
 export function write(p:Life,onerror:(s:string)=>void) {
  if(failed||!db)return

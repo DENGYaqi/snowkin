@@ -10,14 +10,15 @@ const $=(q:string)=>document.querySelector(q) as HTMLElement
 const home=$('#home'),ui=$('#ui'),panel=$('#panel'),shade=$('#shade'),bubble=$('#bubble'),toastEl=$('#toast')
 const query=new URLSearchParams(location.search),key=query.get('card')||'wish300'
 const p=seed(cardOK(key)?key:'wish300')
-let warning='',old:Life[]=[],timer=0,notice=0,lastPlay=Date.now(),modal='',suspended=false,locked=false,dragging=false
+let warning='',old:Life[]=[],timer=0,notice=0,lastPlay=Date.now(),modal='',suspended=false,locked=true,dragging=false,temporary=false
+const base=import.meta.env.BASE_URL,pref=base==='/'?'':'snowkin:'
 let audioOn=false
-try{audioOn=localStorage.getItem('music')==='on';fx.quiet=(localStorage.getItem('motion')??(matchMedia('(prefers-reduced-motion:reduce)').matches?'low':'full'))==='low'}catch{}
+try{audioOn=localStorage.getItem(pref+'music')==='on';fx.quiet=(localStorage.getItem(pref+'motion')??(matchMedia('(prefers-reduced-motion:reduce)').matches?'low':'full'))==='low'}catch{}
 const music=new Audio(),air=new Audio(),cues=new Audio()
 let endCue=0
 function sound(){
  if(audioOn&&!document.hidden){
-  if(!music.src){music.src='/winter.mp3';air.src='/fire.mp3';music.loop=air.loop=true;music.volume=.23;air.volume=.8;cues.src='/cues.mp3'}
+  if(!music.src){music.src=base+'winter.mp3';air.src=base+'fire.mp3';music.loop=air.loop=true;music.volume=.23;air.volume=.8;cues.src=base+'cues.mp3'}
   for(const a of [music,air])a.play().catch(()=>{})
  }else for(const a of [music,air,cues])a.pause()
 }
@@ -28,7 +29,7 @@ function cue(i:number){
  clearTimeout(endCue);cues.currentTime=t;cues.volume=i===10||i===11?.25:.9
  cues.play().catch(()=>{});endCue=window.setTimeout(()=>cues.pause(),[400,460,700,560,470,890,540,490,730,750,1080,430,800,800][i])
 }
-const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
 const pic=(id:number,l=-1,q=0,g=-1,r=-1)=>`<img draggable="false" class="pix ${l>=0?'portrait':''}" alt="" src="${sprite(id,l,q,g,r)}">`
 const pet=(l=stage(p))=>pic(p.id,l,p.rare,p.gift,path(p))
 const button=(k:string,label:string,cls='note',extra='')=>`<button class="${cls}" data-do="${k}" ${extra}>${label}</button>`
@@ -41,7 +42,7 @@ const pict:Record<string,string>={
 }
 const svg=(name:string)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="${pict[name]}"/></svg>`
 const round=(k:string,title:string,ico:string,extra='')=>button(k,svg(ico),'round '+extra,`aria-label="${title}" title="${title}"`)
-const top=(left=round('audio',audioOn?'关闭声音':'开启声音',audioOn?'sound':'muted'))=>`<div class="top">${left}${round('settings','设置与搬家箱','settings')}</div>`
+const top=(left=round('audio',audioOn?'关闭声音':'开启声音',audioOn?'sound':'muted'))=>`<div class="top">${left}${temporary?button('restore','试玩不自动保存 · 备份','trial'):''}${round('settings','设置与搬家箱','settings')}</div>`
 const foot=(html:string)=>'<div class="foot">'+html+'</div>'
 const primary=(k:string,t:string)=>button(k,t,'primary')
 const row=(...html:string[])=>'<div class="row">'+html.join('')+'</div>'
@@ -59,7 +60,7 @@ function sheet(id:string,title:string,html:string,back='close'){
 }
 function close(){modal='';shade.hidden=true;ui.inert=false;panel.replaceChildren();lastPlay=Date.now();render()}
 function alertSave(text:string){warning=text;render()}
-function save(){write(p,alertSave)}
+function save(){if(!temporary)write(p,alertSave)}
 function progress(){advance(p);if(p.pending&&modal!=='clock')clock()}
 function clock(){
  sheet('clock','时间走得有些快',`<p>手机显示已经过了 ${Math.floor(p.pending/day)} 天。是带着这段时间回来，还是跳过这次时钟变化？</p>`+primary('accept','时间没错，继续')+button('ignore','只校准时钟'),'')
@@ -73,7 +74,7 @@ function render(){
   hud();return
  }
  if(p.phase<3){
-  ui.innerHTML=top()+`<div class="brand"><div class="couplet">圣诞失物招领处</div><h1>捡到一只<span>电子生命</span></h1><div class="slogan">${p.taps.length===3?'来回抚摸蛋壳，帮它暖一暖':p.taps.length?'听，它在回应你。':'雪夜里，有一颗蛋在等你。'}</div></div>`+button('egg','','','id="egg" aria-label="触摸神秘蛋"')+foot(button('egg',p.taps.length<3?['轻轻敲一下','再敲一下','最后一下'][p.taps.length]:'按住暖一暖 · '+p.warm+'%','big','id="knock"')+button('restore','已有小伙伴？从搬家箱找回','link'))
+  ui.innerHTML=top()+`<div class="brand"><div class="couplet">圣诞失物招领处</div><h1>捡到一只<span>电子生命</span></h1><div class="slogan">${p.taps.length===3?'来回抚摸蛋壳，帮它暖一暖':p.taps.length?'听，它在回应你。':'雪夜里，有一颗蛋在等你。'}</div></div>`+button('egg','','','id="egg" aria-label="触摸神秘蛋"')+foot(button('egg',p.taps.length<3?['轻轻敲一下','再敲一下','最后一下'][p.taps.length]:'按住暖一暖 · '+p.warm+'%','big','id="knock"')+button('restore',temporary?'如何保存试玩进度？':'已有小伙伴？从搬家箱找回','link'))
  }else if(p.phase===3){
   ui.innerHTML=top()+`<div class="headline">${pets[p.id][0]}<p class="intro">${pets[p.id][1]}</p></div>`+foot(button('meet','认识一下','big')+button('hello','再听它说一句','link'))
  }else{
@@ -153,12 +154,19 @@ function visitor(){
  sheet('visit','有人敲窗',`<div class="center">${pic(i,0).replace('pix','pix hero')}<h3>${pets[i][0]}</h3><p>「${voice[i][0]}」</p></div>`+primary('welcome','请它进来喝热可可'))
 }
 function settings(){
- sheet('settings','小屋设置',button('audio','声音　'+(audioOn?'开':'关'))+button('motion','减少动效　'+(fx.quiet?'开':'关'))+(p.phase===4?button('lamp',p.light?'关掉台灯':'打开台灯')+button('rename','修改昵称')+button('book:3','领养与纪念证书'):'')+primary('restore','搬家箱 · 备份与恢复')+`<p class="muted">进度只保存在本浏览器。微信、其他浏览器和新手机不自动同步。清除网站数据可能丢失进度。<br>本地礼物卡　${esc(p.card)}</p>`)
+ sheet('settings','小屋设置',button('audio','声音　'+(audioOn?'开':'关'))+button('motion','减少动效　'+(fx.quiet?'开':'关'))+(p.phase===4?button('lamp',p.light?'关掉台灯':'打开台灯')+button('rename','修改昵称')+button('book:3','领养与纪念证书'):'')+primary('restore','搬家箱 · 备份与恢复')+`<p class="muted">${temporary?'试玩进度不会自动保存，离开前请导出搬家箱。':'进度只保存在本浏览器。'}微信、其他浏览器和新手机不自动同步。清除网站数据可能丢失进度。<br>本地礼物卡　${esc(p.card)}</p>`)
 }
 let incoming:Life|null=null
 function backup(){
+ const exports=primary('export','保存备份文件')+button('copy','复制备份文字')
+ if(temporary){
+  sheet('restore','保存这次试玩',`<p>试玩不会自动保存，也不会覆盖旧存档。离开前请保存文件，或把备份文字粘贴到备忘录。</p>`+
+   exports+'<textarea id="restoreCode" readonly aria-label="备份文字">'+esc(pack(p))+'</textarea>'+
+   '<p>存储恢复后，用原卡打开小屋，先核对旧进度，再决定是否从「搬家箱」导入试玩备份。</p>')
+  return
+ }
  sheet('restore','给它准备搬家箱',`<p>保存进度、照片和你们的回忆。换机时用原卡打开，导入这里保存的文件或文字。</p>`+
- (p.phase>0||p.taps.length?primary('export','保存备份文件')+button('copy','复制备份文字'):'')+
+ (p.phase>0||p.taps.length?exports:'')+
  `<div class="line"><h3>找回小伙伴</h3><label>选取备份文件<input type="file" accept=".json,application/json" class="input" id="file"></label><textarea id="restoreCode" placeholder="或在这里粘贴完整的备份文字" aria-label="备份文字"></textarea></div>`+
  button('paste','查看备份内容')+(old.length?'<h3>打开游戏前的快照</h3>'+old.map((o,i)=>button('old:'+i,esc(o.name||'神秘蛋')+' · '+new Date(o.last).toLocaleString())).join(''):'')+
  '<p class="muted">备份包含昵称与记忆，请自己保管。同一设备上的快照也可能随浏览器数据一起清除。</p>')
@@ -184,7 +192,7 @@ function hatch(){
 function knock(step=0){
  if(p.phase>=3)return
  if(!step&&p.taps.length<3){
-  const t=Date.now();if(t-(p.taps.at(-1)??0)<180){say('轻一点啦！',1200);return}
+  const t=Date.now();if(t-(p.taps[p.taps.length-1]??0)<180){say('轻一点啦！',1200);return}
   p.taps.push(t);p.phase=p.taps.length===3?2:1
   cue(0);fx.trigger('wow',660);say(['……谁啊？','叩、叩、叩。','有一点点冷……'][p.taps.length-1],1600)
   save();render()
@@ -253,12 +261,12 @@ function act(str:string){
  case 'settings':return settings()
  case 'audio':
   audioOn=!audioOn;sound()
-  try{localStorage.setItem('music',audioOn?'on':'off')}catch{}
+  try{if(!temporary)localStorage.setItem(pref+'music',audioOn?'on':'off')}catch{}
   if(modal)settings();else render()
   if(audioOn)cue(5)
   return
  case 'motion':
-  fx.quiet=!fx.quiet;try{localStorage.setItem('motion',fx.quiet?'low':'full')}catch{}return settings()
+  fx.quiet=!fx.quiet;try{if(!temporary)localStorage.setItem(pref+'motion',fx.quiet?'low':'full')}catch{}return settings()
  case 'egg':return knock()
  case 'meet':return meet()
  case 'hello':cue(6+p.id);fx.trigger('trick');say(talk(p,0));return
@@ -328,7 +336,8 @@ function act(str:string){
  }
  case 'copy':{
   const area=$('#restoreCode') as HTMLTextAreaElement;area.value=pack(p);area.focus();area.select()
-  navigator.clipboard?.writeText(area.value).then(()=>toast('已复制，记得粘贴到备忘录。')).catch(()=>toast('请长按文字，选择全部并复制。'));return
+  if(!navigator.clipboard?.writeText)return toast('请长按文字，选择全部并复制。')
+  navigator.clipboard.writeText(area.value).then(()=>toast('已复制，记得粘贴到备忘录。')).catch(()=>toast('请长按文字，选择全部并复制。'));return
  }
  case 'paste':try{return preview(unpack(val('#restoreCode')))}catch{return toast('这份备份不完整。原进度没有改动。')}
  case 'old':return preview(old[i])
@@ -442,6 +451,7 @@ home.addEventListener('click',e=>{
  else if(e.target===shade&&panel.querySelector('header button'))back()
 })
 document.addEventListener('keydown',e=>{
+ if(locked)return
  if(e.key==='Escape')back()
  if(game.id>=0&&e.key.startsWith('Arrow'))moveGame(game.x+(e.key==='ArrowLeft'?-18:e.key==='ArrowRight'?18:0),game.y+(e.key==='ArrowUp'?-18:e.key==='ArrowDown'?18:0))
  if(game.id===2&&e.key===String(game.hide+1))finish()
@@ -468,21 +478,33 @@ function greeting(gap:number){
  if(nap(p))return '呼……睡得正香。'
  if(p.food<45)return '有点饿了，今天吃什么？'
  if(p.id===1&&days(p)===4)return new Date().getHours()<21?'今天，换我陪你坐一会儿。':'你怎么还没睡？我再陪你坐一会儿。'
- if(p.skill===0&&gap>=8*hour&&p.items.length)return '我捡到了'+finds[p.items.at(-1)!]+'。这个送你！'
+ if(p.skill===0&&gap>=8*hour&&p.items.length)return '我捡到了'+finds[p.items[p.items.length-1]]+'。这个送你！'
  if(p.skill===5&&gap>=8*hour&&p.art.length)return '画了一幅画，收进相册了！'
  return talk(p,5)
 }
 async function start(){
+ ui.innerHTML='<div class="loader" role="status">正在读取小屋存档…</div>'
  try{
-  const {valid,repaired}=await open(p.card)
+  const {valid,repaired,damaged}=await open(p.card)
   old=valid
   if(valid.length)Object.assign(p,valid[0])
-  if(repaired)toast('已从最近完好的快照找回小伙伴。')
- }catch{warning='本地存储不可用，请备份后再离开。'}
+  if(damaged)warning='存档损坏，已停止保存。点此导入搬家箱。'
+  else if(repaired)toast('已从最近完好的快照找回小伙伴。')
+ }catch{
+  temporary=true
+  ui.innerHTML=`<div class="loader" role="alert">
+   暂时读不到存档
+   <p>可以重新读取，或先孵化一颗蛋。试玩不会自动保存，也不会覆盖旧进度。离开前可导出备份。</p>
+   <button onclick="location.reload()">重新读取</button>
+   <button id="trial">临时试玩</button>
+  </div>`
+  await new Promise<void>(resolve=>{$('#trial').onclick=()=>resolve()})
+ }
  const gap=Date.now()-p.last
  advance(p)
  boot(p,finish,hud,pausePlay)
  render()
+ locked=false
  if(p.pending)clock();else save()
  if(p.phase===4&&!p.pending){
   if(p.history.length)story()
@@ -513,5 +535,5 @@ async function start(){
   fx.trigger(choose(['trick','idle','wow']));lastPlay=now
  },1200)
 }
-start().catch(()=>{ui.innerHTML='<div class="loader">小屋还没有准备好。<br><button onclick="location.reload()">点这里重新打开</button></div>'})
-if(import.meta.env.PROD&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))
+start().catch(()=>{locked=true;ui.innerHTML='<div class="loader">小屋还没有准备好。<br><button onclick="location.reload()">点这里重新打开</button></div>'})
+if(import.meta.env.PROD&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register(base+'sw.js').catch(()=>{}))

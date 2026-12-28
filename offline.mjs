@@ -1,19 +1,22 @@
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs'
-const html=['index','cards'].map(n=>readFileSync('dist/'+n+'.html','utf8')).join('')
-const files=readdirSync('dist',{recursive:true,withFileTypes:true})
- .filter(d=>d.isFile()&&d.name!=='sw.js'&&(d.parentPath==='dist'||html.includes(d.name))).map(d=>'/'+(d.parentPath==='dist'?'':'assets/')+d.name)
-writeFileSync('dist/sw.js',`
+const pages=process.argv[2]==='pages',dir=pages?'dist-pages':'dist',base=pages?'/snowkin/':'/'
+const html=(pages?['index']:['index','cards']).map(n=>readFileSync(dir+'/'+n+'.html','utf8')).join('')
+const files=readdirSync(dir,{recursive:true,withFileTypes:true})
+ .filter(d=>d.isFile()&&!d.name.startsWith('.')&&d.name!=='sw.js'&&(d.parentPath===dir||html.includes(d.name))).map(d=>base+(d.parentPath===dir?'':'assets/')+d.name)
+if(pages)writeFileSync(dir+'/.nojekyll','')
+writeFileSync(dir+'/sw.js',`
 const cacheId='snowkin-'+${Date.now()},files=${JSON.stringify(files)}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheId)
  await c.addAll(files.map(x=>new Request(x,{cache:'reload'})))
+ await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('snowkin-')&&key!==cacheId)await caches.delete(key)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url),key=u.pathname==='/'?'/index.html':u.pathname
+ const u=new URL(e.request.url),key=u.pathname==='${base}'?'${base}index.html':u.pathname
  if(e.request.method!=='GET'||u.origin!==self.location.origin||!files.includes(key))return
  e.respondWith((async()=>{
   const cache=await caches.open(cacheId),item=await cache.match(key)

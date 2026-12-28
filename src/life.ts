@@ -59,7 +59,7 @@ export function daily(p:Life) {
  if(d>0){
   const visitors=pets.map((_,i)=>i).filter(i=>!p.met.includes(i))
   if(p.visitor<0&&visitors.length&&(roll%100<(p.skill===3?90:46)||d%3===0))p.visitor=visitors[roll%visitors.length]
-  if(p.skill===5&&(d%3===1||roll%3===2)&&p.art.length<8){p.art.push((p.id+p.art.length)%8);log(p,'给你的画','今天画了一张小小的你，收在相册里了。',60+p.art.at(-1)!)}
+  if(p.skill===5&&(d%3===1||roll%3===2)&&p.art.length<8){p.art.push((p.id+p.art.length)%8);log(p,'给你的画','今天画了一张小小的你，收在相册里了。',60+p.art[p.art.length-1])}
  }
 }
 export function milestones(p:Life){

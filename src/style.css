@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fbac35;outline-offset:3p
 #world canvas,img.pix{image-rendering:pixelated}
 #world canvas{display:block}
 #ui{color:#fff8d8;font-family:var(--px);font-size:clamp(16px,4.6cqw,23px)}
-.loader{position:absolute;top:28%;width:100%;text-align:center;font:24px var(--px);color:var(--paper)}
+.trial{padding:7px 10px;background:#642735;color:#fff2cd;border:1px solid #f6c679;font:13px/1.4 sans-serif;border-radius:6px}
 h1,h2,h3,p{margin:0}
 p{line-height:1.75}
 img{vertical-align:middle}

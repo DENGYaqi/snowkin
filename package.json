@@ -7,12 +7,12 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && node offline.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node offline.mjs pages",
     "preview": "vite preview",
     "test": "node tests/check.mjs",
-    "test:browser": "node tests/hatch.mjs && node tests/play.mjs && node tests/offline.mjs"
+    "test:browser": "node tests/startup.mjs && node tests/hatch.mjs && node tests/play.mjs && node tests/offline.mjs"
   },
   "dependencies": {
-    "phaser": "^3.90.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
